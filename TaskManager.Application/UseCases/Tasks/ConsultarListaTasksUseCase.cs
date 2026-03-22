@@ -17,9 +17,10 @@ public class ConsultarListaTasksUseCase : IConsultarListaTasksUseCase
 
     public async Task<PagedResultViewModel<TaskViewModel>> Execute(
         Guid userId, bool isAdmin, int page, int pageSize,
-        TaskItemStatus? status, TaskPriority? priority)
+        TaskItemStatus? status, TaskPriority? priority,
+        string? search = null, Guid? filterUserId = null)
     {
-        var result = await _taskOperation.GetAll(userId, isAdmin, page, pageSize, status, priority);
+        var result = await _taskOperation.GetAll(userId, isAdmin, page, pageSize, status, priority, search, filterUserId);
 
         return new PagedResultViewModel<TaskViewModel>
         {
@@ -32,6 +33,8 @@ public class ConsultarListaTasksUseCase : IConsultarListaTasksUseCase
                 Priority = t.Priority,
                 DueDate = t.DueDate,
                 SortOrder = t.SortOrder,
+                UserId = t.UserId,
+                UserName = t.UserName,
                 CreatedAt = t.CreatedAt
             }).ToList(),
             TotalCount = result.TotalCount,

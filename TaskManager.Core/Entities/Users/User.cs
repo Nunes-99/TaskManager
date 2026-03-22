@@ -13,6 +13,8 @@ public class User
     public bool IsActive { get; private set; } = true;
     public DateTime? LastLoginAt { get; private set; }
     public DateTime CreatedAt { get; private set; }
+    public string? PasswordResetToken { get; private set; }
+    public DateTime? PasswordResetTokenExpiresAt { get; private set; }
 
     private User() { } // EF Core
 
@@ -29,6 +31,28 @@ public class User
 
     public void UpdateLastLogin() => LastLoginAt = DateTime.UtcNow;
     public void ToggleActive() => IsActive = !IsActive;
+
+    public string GeneratePasswordResetToken()
+    {
+        PasswordResetToken = Convert.ToBase64String(
+            System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+        PasswordResetTokenExpiresAt = DateTime.UtcNow.AddHours(1);
+        return PasswordResetToken;
+    }
+
+    public bool ValidatePasswordResetToken(string token)
+    {
+        return PasswordResetToken == token
+            && PasswordResetTokenExpiresAt.HasValue
+            && PasswordResetTokenExpiresAt.Value > DateTime.UtcNow;
+    }
+
+    public void ResetPassword(string newPasswordHash)
+    {
+        PasswordHash = newPasswordHash;
+        PasswordResetToken = null;
+        PasswordResetTokenExpiresAt = null;
+    }
 
     private void Validar()
     {

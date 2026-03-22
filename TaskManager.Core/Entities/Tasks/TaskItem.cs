@@ -43,6 +43,7 @@ public class TaskItem
 
     public void UpdateStatus(TaskItemStatus status) => Status = status;
     public void UpdateSortOrder(int order) => SortOrder = order;
+    public void Reassign(Guid newUserId) => UserId = newUserId;
     public void SoftDelete() => IsDeleted = true;
 
     private void Validar()

@@ -74,21 +74,31 @@ export class AuthService {
 
   getMe(): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/me`).pipe(
-      tap(user => this.currentUser$.next(user))
+      tap(user => {
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        this.currentUser$.next(user);
+      })
     );
   }
 
   private saveSession(res: AuthResponse): void {
     localStorage.setItem('accessToken', res.accessToken);
     localStorage.setItem('refreshToken', res.refreshToken);
+    localStorage.setItem('currentUser', JSON.stringify(res.user));
     this.currentUser$.next(res.user);
   }
 
   private loadSession(): void {
     const token = this.getAccessToken();
     if (token) {
+      const savedUser = localStorage.getItem('currentUser');
+      if (savedUser) {
+        try {
+          this.currentUser$.next(JSON.parse(savedUser));
+        } catch {}
+      }
       this.getMe().subscribe({
-        error: () => this.logout()
+        error: () => {}
       });
     }
   }

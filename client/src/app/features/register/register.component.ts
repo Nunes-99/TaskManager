@@ -10,6 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { AuthService } from '../../core/services/auth.service';
+import { ThemeService } from '../../core/services/theme.service';
 
 @Component({
   selector: 'app-register',
@@ -17,7 +18,7 @@ import { AuthService } from '../../core/services/auth.service';
   imports: [CommonModule, FormsModule, RouterLink, MatCardModule, MatFormFieldModule,
     MatInputModule, MatButtonModule, MatIconModule, MatSnackBarModule, MatProgressBarModule],
   template: `
-    <div class="register-container">
+    <div class="register-container" [class.dark]="themeService.isDark$ | async">
       <mat-card class="register-card">
         <mat-card-header>
           <mat-card-title>Criar Conta</mat-card-title>
@@ -57,15 +58,26 @@ import { AuthService } from '../../core/services/auth.service';
   styles: [`
     .register-container {
       display: flex; justify-content: center; align-items: center;
-      min-height: 100vh; background: #FAF5FF;
+      min-height: 100vh; background: #f0f4f8;
     }
     .register-card { max-width: 400px; width: 100%; padding: 24px; border-radius: 16px; }
     mat-card-header { justify-content: center; margin-bottom: 24px; }
-    mat-card-title { font-size: 28px !important; color: #581C87; }
+    mat-card-title { font-size: 28px !important; color: #1B2A4A; }
     .full-width { width: 100%; }
     .strength-label { font-size: 12px; margin: 4px 0 16px; color: #666; }
     .login-link { text-align: center; margin-top: 16px; }
-    .login-link a { color: #581C87; font-weight: 500; }
+    .login-link a { color: #1B2A4A; font-weight: 500; }
+    .register-container.dark { background: #0f0f1a; }
+    .dark .register-card { background: #1e1e32 !important; }
+    .dark mat-card-title { color: #ffffff !important; }
+    .dark mat-card-subtitle { color: #a0a0b8 !important; }
+    .dark .strength-label { color: #a0a0b8; }
+    .dark .login-link { color: #a0a0b8; }
+    .dark .login-link a { color: #60a5fa; }
+    .dark .mat-icon { color: #a0a0b8 !important; }
+    .dark .mat-mdc-form-field .mat-mdc-input-element, .dark .mat-mdc-form-field input { color: #e0e0e0 !important; }
+    .dark .mat-mdc-form-field .mdc-floating-label { color: rgba(255,255,255,0.6) !important; }
+    .dark .mat-mdc-form-field .mdc-notched-outline__leading, .dark .mat-mdc-form-field .mdc-notched-outline__notch, .dark .mat-mdc-form-field .mdc-notched-outline__trailing { border-color: rgba(255,255,255,0.25) !important; }
   `]
 })
 export class RegisterComponent {
@@ -78,7 +90,7 @@ export class RegisterComponent {
   strengthColor: 'warn' | 'accent' | 'primary' = 'warn';
   strengthLabel = '';
 
-  constructor(private authService: AuthService, private router: Router, private snackBar: MatSnackBar) {}
+  constructor(private authService: AuthService, private router: Router, private snackBar: MatSnackBar, public themeService: ThemeService) {}
 
   updateStrength(): void {
     let score = 0;

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { TaskItem, TaskFilters } from '../models/task.model';
+import { TaskItem, TaskFilters, TaskHistory, TaskComment } from '../models/task.model';
 import { PagedResult } from '../models/paged-result.model';
 
 @Injectable({ providedIn: 'root' })
@@ -23,11 +23,11 @@ export class TaskService {
     });
   }
 
-  create(task: { title: string; description?: string; priority: string; dueDate?: string }): Observable<string> {
+  create(task: { title: string; description?: string; priority: string; dueDate?: string; assignedUserId?: string }): Observable<string> {
     return this.http.post<string>(this.apiUrl, task);
   }
 
-  update(id: string, task: { title: string; description?: string; priority: string; dueDate?: string }): Observable<void> {
+  update(id: string, task: { title: string; description?: string; priority: string; dueDate?: string; assignedUserId?: string }): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/${id}`, task);
   }
 
@@ -41,5 +41,17 @@ export class TaskService {
 
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  getHistory(taskId: string): Observable<TaskHistory[]> {
+    return this.http.get<TaskHistory[]>(`${this.apiUrl}/${taskId}/history`);
+  }
+
+  getComments(taskId: string): Observable<TaskComment[]> {
+    return this.http.get<TaskComment[]>(`${this.apiUrl}/${taskId}/comments`);
+  }
+
+  addComment(taskId: string, content: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/${taskId}/comments`, { content });
   }
 }

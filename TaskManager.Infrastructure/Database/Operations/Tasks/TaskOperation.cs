@@ -17,7 +17,8 @@ public class TaskOperation : ITaskOperation
     }
 
     public async Task<PagedResultDTO<TaskDTO>> GetAll(Guid userId, bool isAdmin,
-        int page, int pageSize, TaskItemStatus? status, TaskPriority? priority)
+        int page, int pageSize, TaskItemStatus? status, TaskPriority? priority,
+        string? search = null, Guid? filterUserId = null)
     {
         var where = "WHERE t.IsDeleted = 0";
         if (!isAdmin)
@@ -26,22 +27,29 @@ public class TaskOperation : ITaskOperation
             where += " AND t.Status = @status";
         if (priority.HasValue)
             where += " AND t.Priority = @priority";
+        if (!string.IsNullOrWhiteSpace(search))
+            where += " AND (t.Title LIKE @search OR t.Description LIKE @search)";
+        if (isAdmin && filterUserId.HasValue)
+            where += " AND t.UserId = @filterUserId";
+
+        var searchParam = !string.IsNullOrWhiteSpace(search) ? $"%{search}%" : null;
 
         var countSql = $"SELECT COUNT(*) FROM Tasks t {where}";
         var totalCount = await _session.Connection.ExecuteScalarAsync<int>(
             countSql,
-            new { userId, status = status?.ToString(), priority = priority?.ToString() },
+            new { userId, status = status?.ToString(), priority = priority?.ToString(), search = searchParam, filterUserId },
             _session.Transaction);
 
         var totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
 
         var sql = $@"
             SELECT t.Id, t.Title, t.Description, t.Status, t.Priority,
-                   t.DueDate, t.SortOrder, t.CreatedAt
+                   t.DueDate, t.SortOrder, t.UserId, u.Name as UserName, t.CreatedAt
             FROM Tasks t
+            INNER JOIN Users u ON u.Id = t.UserId
             {where}
             ORDER BY t.SortOrder, t.CreatedAt DESC
-            OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY";
+            LIMIT @pageSize OFFSET @offset";
 
         var items = await _session.Connection.QueryAsync<TaskDTO>(
             sql,
@@ -50,6 +58,8 @@ public class TaskOperation : ITaskOperation
                 userId,
                 status = status?.ToString(),
                 priority = priority?.ToString(),
+                search = searchParam,
+                filterUserId,
                 offset = (page - 1) * pageSize,
                 pageSize
             },

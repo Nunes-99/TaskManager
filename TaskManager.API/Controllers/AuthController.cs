@@ -36,6 +36,21 @@ public class AuthController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword(
+        [FromBody] ForgotPasswordInputModel inputModel,
+        [FromServices] IForgotPasswordUseCase useCase)
+        => Ok(new { message = await useCase.Execute(inputModel) });
+
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword(
+        [FromBody] ResetPasswordInputModel inputModel,
+        [FromServices] IResetPasswordUseCase useCase)
+    {
+        await useCase.Execute(inputModel);
+        return Ok(new { message = "Senha redefinida com sucesso." });
+    }
+
     [Authorize]
     [HttpGet("me")]
     public async Task<IActionResult> GetMe(

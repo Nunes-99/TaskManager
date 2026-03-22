@@ -27,7 +27,7 @@ public class UserOperation : IUserOperation
             SELECT Id, Name, Email, Role, IsActive, LastLoginAt, CreatedAt
             FROM Users
             ORDER BY CreatedAt DESC
-            OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY";
+            LIMIT @pageSize OFFSET @offset";
 
         var items = await _session.Connection.QueryAsync<UserDTO>(
             sql,

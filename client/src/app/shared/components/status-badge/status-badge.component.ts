@@ -20,7 +20,7 @@ import { CommonModule } from '@angular/common';
     .blue { background: #dbeafe; color: #1e40af; }
     .orange { background: #ffedd5; color: #9a3412; }
     .gray { background: #f3f4f6; color: #374151; }
-    .purple { background: #f3e8ff; color: #6b21a8; }
+    .purple { background: #e8f0fe; color: #6b21a8; }
   `]
 })
 export class StatusBadgeComponent {

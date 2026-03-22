@@ -25,7 +25,7 @@ import { CommonModule } from '@angular/common';
 })
 export class AvatarComponent {
   @Input() name = '';
-  @Input() color = '#581C87';
+  @Input() color = '#1B2A4A';
   @Input() size = 40;
 
   get initials(): string {

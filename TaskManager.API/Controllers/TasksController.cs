@@ -21,14 +21,21 @@ public class TasksController : ControllerBase
         [FromQuery] int pageSize = 10,
         [FromQuery] TaskItemStatus? status = null,
         [FromQuery] TaskPriority? priority = null,
+        [FromQuery] string? search = null,
+        [FromQuery] Guid? userId = null,
         [FromServices] IConsultarListaTasksUseCase useCase = null!)
-        => Ok(await useCase.Execute(GetUserId(), IsAdmin(), page, pageSize, status, priority));
+    {
+        if (page < 1) page = 1;
+        if (pageSize < 1) pageSize = 10;
+        if (pageSize > 100) pageSize = 100;
+        return Ok(await useCase.Execute(GetUserId(), IsAdmin(), page, pageSize, status, priority, search, userId));
+    }
 
     [HttpPost]
     public async Task<IActionResult> Create(
         [FromBody] TaskInputModel inputModel,
         [FromServices] ICadastrarTaskUseCase useCase)
-        => Created("", await useCase.Execute(inputModel, GetUserId()));
+        => Created("", await useCase.Execute(inputModel, GetUserId(), IsAdmin()));
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(
@@ -36,7 +43,7 @@ public class TasksController : ControllerBase
         [FromBody] TaskInputModel inputModel,
         [FromServices] IAtualizarTaskUseCase useCase)
     {
-        await useCase.Execute(id, inputModel, GetUserId());
+        await useCase.Execute(id, inputModel, GetUserId(), IsAdmin());
         return NoContent();
     }
 
@@ -46,7 +53,7 @@ public class TasksController : ControllerBase
         [FromBody] UpdateStatusInputModel inputModel,
         [FromServices] IAtualizarStatusTaskUseCase useCase)
     {
-        await useCase.Execute(id, inputModel, GetUserId());
+        await useCase.Execute(id, inputModel, GetUserId(), IsAdmin());
         return NoContent();
     }
 
@@ -66,5 +73,27 @@ public class TasksController : ControllerBase
     {
         await useCase.Execute(id, GetUserId(), GetRole());
         return NoContent();
+    }
+
+    [HttpGet("{id}/history")]
+    public async Task<IActionResult> GetHistory(
+        Guid id,
+        [FromServices] IConsultarHistoricoTaskUseCase useCase)
+        => Ok(await useCase.Execute(id));
+
+    [HttpGet("{id}/comments")]
+    public async Task<IActionResult> GetComments(
+        Guid id,
+        [FromServices] IConsultarComentariosTaskUseCase useCase)
+        => Ok(await useCase.Execute(id));
+
+    [HttpPost("{id}/comments")]
+    public async Task<IActionResult> AddComment(
+        Guid id,
+        [FromBody] TaskCommentInputModel inputModel,
+        [FromServices] IAdicionarComentarioUseCase useCase)
+    {
+        await useCase.Execute(id, inputModel, GetUserId(), IsAdmin());
+        return Created("", null);
     }
 }

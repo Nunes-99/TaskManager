@@ -9,5 +9,7 @@ public class TaskDTO
     public string Priority { get; set; } = string.Empty;
     public DateTime? DueDate { get; set; }
     public int SortOrder { get; set; }
+    public Guid UserId { get; set; }
+    public string UserName { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
 }

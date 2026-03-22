@@ -20,6 +20,9 @@ public class UserRepository : IUserRepository
     public async Task<User?> GetByEmail(string email)
         => await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
 
+    public async Task<User?> GetByPasswordResetToken(string token)
+        => await _context.Users.FirstOrDefaultAsync(u => u.PasswordResetToken == token);
+
     public void Create(User user)
         => _context.Users.Add(user);
 

@@ -6,7 +6,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const token = authService.getAccessToken();
 
-  const isAuthRoute = req.url.includes('/auth/login') || req.url.includes('/auth/register');
+  const isAuthRoute = req.url.includes('/auth/login') || req.url.includes('/auth/register')
+    || req.url.includes('/auth/forgot-password') || req.url.includes('/auth/reset-password');
 
   if (token && !isAuthRoute) {
     req = req.clone({

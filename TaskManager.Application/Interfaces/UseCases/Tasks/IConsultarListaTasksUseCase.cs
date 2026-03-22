@@ -8,5 +8,6 @@ public interface IConsultarListaTasksUseCase
 {
     Task<PagedResultViewModel<TaskViewModel>> Execute(
         Guid userId, bool isAdmin, int page, int pageSize,
-        TaskItemStatus? status, TaskPriority? priority);
+        TaskItemStatus? status, TaskPriority? priority,
+        string? search = null, Guid? filterUserId = null);
 }

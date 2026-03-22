@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TaskManager.Application.Interfaces.Services;
+using TaskManager.Core.Interfaces.Services;
 using TaskManager.Application.Interfaces.UseCases.Admin;
 using TaskManager.Application.Interfaces.UseCases.Auth;
 using TaskManager.Application.Interfaces.UseCases.Tasks;
@@ -29,7 +30,7 @@ public static class ServiceCollectionExtensions
     {
         // DbContext
         services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+            options.UseSqlite(configuration.GetConnectionString("DefaultConnection")));
 
         // DbSession
         services.AddScoped<DbSession>();
@@ -41,13 +42,18 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<ITaskRepository, TaskRepository>();
+        services.AddScoped<ITaskHistoryRepository, TaskHistoryRepository>();
+        services.AddScoped<ITaskCommentRepository, TaskCommentRepository>();
 
         // Operations
         services.AddScoped<ITaskOperation, TaskOperation>();
         services.AddScoped<IUserOperation, UserOperation>();
+        services.AddScoped<ITaskHistoryOperation, TaskHistoryOperation>();
+        services.AddScoped<ITaskCommentOperation, TaskCommentOperation>();
 
         // Services
         services.AddScoped<ITokenService, TokenService>();
+        services.AddScoped<IEmailService, TaskManager.Infrastructure.Services.EmailService>();
 
         // UseCases - Auth
         services.AddScoped<ILoginUseCase, LoginUseCase>();
@@ -55,6 +61,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRefreshTokenUseCase, RefreshTokenUseCase>();
         services.AddScoped<ILogoutUseCase, LogoutUseCase>();
         services.AddScoped<IGetMeUseCase, GetMeUseCase>();
+        services.AddScoped<IForgotPasswordUseCase, ForgotPasswordUseCase>();
+        services.AddScoped<IResetPasswordUseCase, ResetPasswordUseCase>();
 
         // UseCases - Tasks
         services.AddScoped<ICadastrarTaskUseCase, CadastrarTaskUseCase>();
@@ -63,6 +71,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAtualizarStatusTaskUseCase, AtualizarStatusTaskUseCase>();
         services.AddScoped<IReorderTasksUseCase, ReorderTasksUseCase>();
         services.AddScoped<IExcluirTaskUseCase, ExcluirTaskUseCase>();
+        services.AddScoped<IConsultarHistoricoTaskUseCase, ConsultarHistoricoTaskUseCase>();
+        services.AddScoped<IAdicionarComentarioUseCase, AdicionarComentarioUseCase>();
+        services.AddScoped<IConsultarComentariosTaskUseCase, ConsultarComentariosTaskUseCase>();
 
         // UseCases - Admin
         services.AddScoped<IConsultarListaUsersUseCase, ConsultarListaUsersUseCase>();

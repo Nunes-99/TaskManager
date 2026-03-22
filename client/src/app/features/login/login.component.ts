@@ -9,6 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService } from '../../core/services/auth.service';
+import { ThemeService } from '../../core/services/theme.service';
 
 @Component({
   selector: 'app-login',
@@ -16,7 +17,7 @@ import { AuthService } from '../../core/services/auth.service';
   imports: [CommonModule, FormsModule, RouterLink, MatCardModule, MatFormFieldModule,
     MatInputModule, MatButtonModule, MatIconModule, MatSnackBarModule],
   template: `
-    <div class="login-container">
+    <div class="login-container" [class.dark]="themeService.isDark$ | async">
       <mat-card class="login-card">
         <mat-card-header>
           <mat-card-title>TaskManager</mat-card-title>
@@ -37,7 +38,7 @@ import { AuthService } from '../../core/services/auth.service';
                 <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
               </button>
             </mat-form-field>
-            <button mat-raised-button color="primary" class="full-width" type="submit" [disabled]="loading">
+            <button mat-raised-button color="primary" class="full-width login-btn" type="submit" [disabled]="loading">
               {{ loading ? 'Entrando...' : 'Entrar' }}
             </button>
           </form>
@@ -46,6 +47,9 @@ import { AuthService } from '../../core/services/auth.service';
             <p>Admin: admin&#64;demo.com / Admin&#64;123</p>
             <p>User: user&#64;demo.com / User&#64;123</p>
           </div>
+          <p class="forgot-link">
+            <a routerLink="/forgot-password">Esqueci minha senha</a>
+          </p>
           <p class="register-link">
             Não tem conta? <a routerLink="/register">Registre-se</a>
           </p>
@@ -56,19 +60,68 @@ import { AuthService } from '../../core/services/auth.service';
   styles: [`
     .login-container {
       display: flex; justify-content: center; align-items: center;
-      min-height: 100vh; background: #FAF5FF;
+      min-height: 100vh; background: #f0f4f8;
     }
     .login-card { max-width: 400px; width: 100%; padding: 24px; border-radius: 16px; }
     mat-card-header { justify-content: center; margin-bottom: 24px; }
-    mat-card-title { font-size: 28px !important; color: #581C87; }
+    mat-card-title { font-size: 28px !important; color: #1B2A4A; }
+    mat-card-subtitle { text-align: center; }
     .full-width { width: 100%; }
+    .login-btn { height: 48px; font-size: 16px; }
     .demo-credentials {
-      margin-top: 16px; padding: 12px; background: #f3e8ff;
+      margin-top: 16px; padding: 12px; background: #e8f0fe;
       border-radius: 8px; font-size: 13px;
     }
     .demo-credentials p { margin: 4px 0; }
+    .forgot-link { text-align: right; margin-top: -8px; margin-bottom: 16px; }
+    .forgot-link a { color: #1B2A4A; font-size: 13px; text-decoration: none; }
     .register-link { text-align: center; margin-top: 16px; }
-    .register-link a { color: #581C87; font-weight: 500; }
+    .register-link a { color: #1B2A4A; font-weight: 500; text-decoration: none; }
+
+    /* Dark mode */
+    .login-container.dark {
+      background: #0f0f1a;
+    }
+    .dark .login-card {
+      background: #1e1e32 !important;
+    }
+    .dark mat-card-title {
+      color: #ffffff !important;
+    }
+    .dark mat-card-subtitle {
+      color: #a0a0b8 !important;
+    }
+    .dark .demo-credentials {
+      background: rgba(37, 99, 235, 0.12);
+      color: #b0b0c8;
+    }
+    .dark .demo-credentials p,
+    .dark .demo-credentials strong {
+      color: #b0b0c8;
+    }
+    .dark .forgot-link a,
+    .dark .register-link a {
+      color: #60a5fa;
+    }
+    .dark .register-link {
+      color: #a0a0b8;
+    }
+    .dark .mat-mdc-form-field .mat-mdc-input-element,
+    .dark .mat-mdc-form-field input,
+    .dark .mat-mdc-form-field textarea {
+      color: #e0e0e0 !important;
+    }
+    .dark .mat-mdc-form-field .mdc-floating-label {
+      color: rgba(255,255,255,0.6) !important;
+    }
+    .dark .mat-mdc-form-field .mdc-notched-outline__leading,
+    .dark .mat-mdc-form-field .mdc-notched-outline__notch,
+    .dark .mat-mdc-form-field .mdc-notched-outline__trailing {
+      border-color: rgba(255,255,255,0.25) !important;
+    }
+    .dark .mat-icon {
+      color: #a0a0b8 !important;
+    }
   `]
 })
 export class LoginComponent {
@@ -77,7 +130,12 @@ export class LoginComponent {
   hidePassword = true;
   loading = false;
 
-  constructor(private authService: AuthService, private router: Router, private snackBar: MatSnackBar) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+    private snackBar: MatSnackBar,
+    public themeService: ThemeService
+  ) {}
 
   onSubmit(): void {
     this.loading = true;

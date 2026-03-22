@@ -8,5 +8,6 @@ public interface ITaskOperation
 {
     Task<PagedResultDTO<TaskDTO>> GetAll(Guid userId, bool isAdmin,
         int page, int pageSize,
-        TaskItemStatus? status, TaskPriority? priority);
+        TaskItemStatus? status, TaskPriority? priority,
+        string? search = null, Guid? filterUserId = null);
 }
